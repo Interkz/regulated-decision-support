@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A synthetic reconstructed demo of evidence-grounded AI decision support with human approval.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><rect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23155f46%22/><path d=%22M18 33l9 9 19-21%22 fill=%22none%22 stroke=%22white%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
+  <title>Reconstructed Demo - Evidence-Grounded Decision Support</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#analysis">Skip to analysis</a>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">Emil Trausti / Applied AI systems</p>
+      <h1>Evidence-grounded claims review</h1>
+    </div>
+    <div class="status-stack">
+      <span class="status reconstructed">Reconstructed Demo</span>
+      <span class="synthetic">Synthetic data only</span>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <aside class="case-rail" aria-label="Synthetic cases">
+      <div class="rail-heading">
+        <span>Review queue</span>
+        <span id="case-count">3 cases</span>
+      </div>
+      <div id="case-list" class="case-list"></div>
+      <div class="boundary-note">
+        <strong>Decision boundary</strong>
+        <p>The system drafts and checks. An authorized person decides.</p>
+      </div>
+    </aside>
+
+    <section class="workspace" id="analysis" tabindex="-1">
+      <div class="case-heading">
+        <div>
+          <p class="eyebrow" id="case-id"></p>
+          <h2 id="case-title"></h2>
+          <p id="case-summary" class="case-summary"></p>
+        </div>
+        <div id="recommendation-badge" class="recommendation"></div>
+      </div>
+
+      <div class="metric-row" aria-label="Review readiness">
+        <div class="metric">
+          <span>Evidence coverage</span>
+          <strong id="coverage"></strong>
+        </div>
+        <div class="metric">
+          <span>Confidence band</span>
+          <strong id="confidence"></strong>
+        </div>
+        <div class="metric">
+          <span>Required action</span>
+          <strong id="required-action"></strong>
+        </div>
+      </div>
+
+      <div id="alert" class="alert" role="status"></div>
+
+      <div class="content-grid">
+        <article class="panel analysis-panel">
+          <div class="panel-title">
+            <h3>Draft analysis</h3>
+            <span>Structured output</span>
+          </div>
+          <div id="reasoning"></div>
+          <div id="missing-section" class="subsection">
+            <h4>Missing evidence</h4>
+            <ul id="missing"></ul>
+          </div>
+          <div id="contrary-section" class="subsection">
+            <h4>Contrary evidence</h4>
+            <ul id="contrary"></ul>
+          </div>
+        </article>
+
+        <aside class="panel evidence-panel">
+          <div class="panel-title">
+            <h3>Evidence pack</h3>
+            <span id="evidence-count"></span>
+          </div>
+          <div id="evidence-list"></div>
+        </aside>
+      </div>
+
+      <section class="review-bar" aria-label="Human review controls">
+        <div>
+          <span class="review-label">Human review required</span>
+          <p id="review-state">No action recorded in this local demo.</p>
+        </div>
+        <div class="review-actions">
+          <button class="secondary" data-action="revision">Request revision</button>
+          <button class="secondary danger" data-action="escalate">Escalate</button>
+          <button class="primary" data-action="approve">Approve draft</button>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <footer>
+    <p>This interface demonstrates workflow and control design. It does not call a model or prove accuracy, production readiness, compliance, or business impact.</p>
+  </footer>
+  <script src="app.js"></script>
+</body>
+</html>
