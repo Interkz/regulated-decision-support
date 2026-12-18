@@ -2,71 +2,197 @@
   {
     "id": "SYN-1042",
     "title": "Bicycle theft from a locked storage room",
+    "policyVersion": "2026",
     "summary": "The reported event, ownership record, and forced-entry evidence align with the applicable synthetic policy wording.",
     "recommendation": "Likely covered",
-    "recommendationClass": "covered",
     "coverage": "4 / 4 assertions cited",
     "confidence": "High - evidence complete",
     "requiredAction": "Reviewer approval",
-    "alert": null,
     "reasoning": [
-      { "text": "The loss occurred during the active policy period and the insured item is listed on the submitted ownership record.", "cites": ["POL-HOME-2026 §2.1", "REC-1042-A"] },
-      { "text": "The incident report and inspection record both describe forced entry into a locked shared storage room.", "cites": ["INC-1042", "INS-1042"] },
-      { "text": "The synthetic policy covers theft from a locked common storage area when forced entry is documented.", "cites": ["POL-HOME-2026 §7.3"] }
+      {
+        "text": "The loss occurred during the active policy period and the insured item is listed on the submitted ownership record.",
+        "cites": [
+          "POL-HOME-2026 §2.1",
+          "REC-1042-A"
+        ]
+      },
+      {
+        "text": "The incident report and inspection record both describe forced entry into a locked shared storage room.",
+        "cites": [
+          "INC-1042",
+          "INS-1042"
+        ]
+      },
+      {
+        "text": "The synthetic policy covers theft from a locked common storage area when forced entry is documented.",
+        "cites": [
+          "POL-HOME-2026 §7.3"
+        ]
+      }
     ],
     "missing": [],
     "contrary": [],
     "evidence": [
-      { "id": "POL-HOME-2026", "section": "§7.3", "title": "Home contents policy - theft from storage", "text": "Theft from a locked common storage area is covered when signs of forced entry are documented." },
-      { "id": "REC-1042-A", "section": "Item 1", "title": "Synthetic ownership record", "text": "Bicycle model and serial suffix match the item described in the report." },
-      { "id": "INC-1042", "section": "Narrative", "title": "Synthetic incident report", "text": "Customer reported a damaged lock and missing bicycle on 14 August 2026." },
-      { "id": "INS-1042", "section": "Finding 2", "title": "Synthetic inspection note", "text": "Tool marks and a broken latch were recorded at the storage-room entrance." }
+      {
+        "id": "POL-HOME-2026",
+        "section": "§7.3",
+        "title": "Home contents policy - theft from storage",
+        "text": "Theft from a locked common storage area is covered when signs of forced entry are documented.",
+        "policy": "Home contents policy",
+        "version": "2026",
+        "stance": "supports"
+      },
+      {
+        "id": "REC-1042-A",
+        "section": "Item 1",
+        "title": "Synthetic ownership record",
+        "text": "Bicycle model and serial suffix match the item described in the report.",
+        "stance": "supports"
+      },
+      {
+        "id": "INC-1042",
+        "section": "Narrative",
+        "title": "Synthetic incident report",
+        "text": "Customer reported a damaged lock and missing bicycle on 14 August 2026.",
+        "stance": "supports"
+      },
+      {
+        "id": "INS-1042",
+        "section": "Finding 2",
+        "title": "Synthetic inspection note",
+        "text": "Tool marks and a broken latch were recorded at the storage-room entrance.",
+        "stance": "supports"
+      }
     ]
   },
   {
     "id": "SYN-1058",
     "title": "Water damage with conflicting cause reports",
+    "policyVersion": "2026",
     "summary": "Two authoritative records disagree on whether the loss was sudden or developed over time.",
     "recommendation": "Mixed evidence",
-    "recommendationClass": "mixed",
     "coverage": "3 / 3 assertions cited",
     "confidence": "Low - material conflict",
     "requiredAction": "Specialist escalation",
-    "alert": { "kind": "warning", "text": "Material contradiction detected. Approval is disabled until a specialist resolves the cause of loss." },
     "reasoning": [
-      { "text": "The policy covers sudden and unforeseen water escape but excludes damage caused by gradual seepage.", "cites": ["POL-HOME-2026 §9.1", "POL-HOME-2026 §9.4"] },
-      { "text": "The customer report describes a pipe failure discovered the same morning.", "cites": ["INC-1058"] },
-      { "text": "The inspection note describes staining consistent with a longer-developing leak, creating a material conflict.", "cites": ["INS-1058 §3"] }
+      {
+        "text": "The policy covers sudden and unforeseen water escape but excludes damage caused by gradual seepage.",
+        "cites": [
+          "POL-HOME-2026 §9.1",
+          "POL-HOME-2026 §9.4"
+        ]
+      },
+      {
+        "text": "The customer report describes a pipe failure discovered the same morning.",
+        "cites": [
+          "INC-1058"
+        ]
+      },
+      {
+        "text": "The inspection note describes staining consistent with a longer-developing leak, creating a material conflict.",
+        "cites": [
+          "INS-1058 §3"
+        ]
+      }
     ],
-    "missing": ["Specialist cause-of-loss assessment or additional moisture-history evidence."],
-    "contrary": ["Customer report: sudden event.", "Inspection note: signs consistent with gradual seepage."],
+    "missing": [
+      "Specialist cause-of-loss assessment or additional moisture-history evidence."
+    ],
+    "contrary": [
+      "Customer report: sudden event.",
+      "Inspection note: signs consistent with gradual seepage."
+    ],
     "evidence": [
-      { "id": "POL-HOME-2026", "section": "§9.1", "title": "Home contents policy - sudden water escape", "text": "Direct damage from a sudden and unforeseen escape of water is covered." },
-      { "id": "POL-HOME-2026", "section": "§9.4", "title": "Home contents policy - gradual damage", "text": "Damage caused by gradual seepage, corrosion, or poor maintenance is excluded." },
-      { "id": "INC-1058", "section": "Narrative", "title": "Synthetic customer report", "text": "Water was first noticed on the kitchen floor on the morning of 21 August 2026." },
-      { "id": "INS-1058", "section": "§3", "title": "Synthetic inspection note", "text": "Layered staining behind the cabinet may indicate moisture predating the reported discovery." }
+      {
+        "id": "POL-HOME-2026",
+        "section": "§9.1",
+        "title": "Home contents policy - sudden water escape",
+        "text": "Direct damage from a sudden and unforeseen escape of water is covered.",
+        "policy": "Home contents policy",
+        "version": "2026",
+        "stance": "supports"
+      },
+      {
+        "id": "POL-HOME-2026",
+        "section": "§9.4",
+        "title": "Home contents policy - gradual damage",
+        "text": "Damage caused by gradual seepage, corrosion, or poor maintenance is excluded.",
+        "policy": "Home contents policy",
+        "version": "2026",
+        "stance": "supports"
+      },
+      {
+        "id": "INC-1058",
+        "section": "Narrative",
+        "title": "Synthetic customer report",
+        "text": "Water was first noticed on the kitchen floor on the morning of 21 August 2026.",
+        "stance": "supports"
+      },
+      {
+        "id": "INS-1058",
+        "section": "§3",
+        "title": "Synthetic inspection note",
+        "text": "Layered staining behind the cabinet may indicate moisture predating the reported discovery.",
+        "stance": "contradicts"
+      }
     ]
   },
   {
     "id": "SYN-1071",
     "title": "Travel loss with an unresolved policy version",
+    "policyVersion": null,
     "summary": "The case is complete, but the source system returns two policy versions with different effective dates.",
     "recommendation": "Insufficient evidence",
-    "recommendationClass": "insufficient",
     "coverage": "2 / 2 assertions cited",
     "confidence": "Blocked - version ambiguity",
     "requiredAction": "Resolve policy version",
-    "alert": { "kind": "blocked", "text": "Fail-closed control: the applicable policy version is unresolved. No coverage recommendation may be approved." },
     "reasoning": [
-      { "text": "The loss date is 2 July 2026, but the case adapter returned both the 2025 and 2026 travel-policy versions as potentially active.", "cites": ["CASE-1071", "POL-TRAVEL-2025", "POL-TRAVEL-2026"] },
-      { "text": "The versions define unattended-property exclusions differently, so retrieval confidence cannot resolve the decision boundary.", "cites": ["POL-TRAVEL-2025 §6.2", "POL-TRAVEL-2026 §6.4"] }
+      {
+        "text": "The loss date is 2 July 2026, but the case adapter returned both the 2025 and 2026 travel-policy versions as potentially active.",
+        "cites": [
+          "CASE-1071",
+          "POL-TRAVEL-2025",
+          "POL-TRAVEL-2026"
+        ]
+      },
+      {
+        "text": "The versions define unattended-property exclusions differently, so retrieval confidence cannot resolve the decision boundary.",
+        "cites": [
+          "POL-TRAVEL-2025 §6.2",
+          "POL-TRAVEL-2026 §6.4"
+        ]
+      }
     ],
-    "missing": ["Authoritative confirmation of the policy version active on the loss date."],
+    "missing": [
+      "Authoritative confirmation of the policy version active on the loss date."
+    ],
     "contrary": [],
     "evidence": [
-      { "id": "CASE-1071", "section": "Dates", "title": "Synthetic case record", "text": "Reported loss date: 2 July 2026. Policy-version field: null." },
-      { "id": "POL-TRAVEL-2025", "section": "§6.2", "title": "Travel policy - 2025 version", "text": "Unattended-property exclusion applies only to specified public locations." },
-      { "id": "POL-TRAVEL-2026", "section": "§6.4", "title": "Travel policy - 2026 version", "text": "Unattended-property exclusion applies to any unlocked shared area." }
+      {
+        "id": "CASE-1071",
+        "section": "Dates",
+        "title": "Synthetic case record",
+        "text": "Reported loss date: 2 July 2026. Policy-version field: null.",
+        "stance": "supports"
+      },
+      {
+        "id": "POL-TRAVEL-2025",
+        "section": "§6.2",
+        "title": "Travel policy - 2025 version",
+        "text": "Unattended-property exclusion applies only to specified public locations.",
+        "policy": "Travel policy",
+        "version": "2025",
+        "stance": "supports"
+      },
+      {
+        "id": "POL-TRAVEL-2026",
+        "section": "§6.4",
+        "title": "Travel policy - 2026 version",
+        "text": "Unattended-property exclusion applies to any unlocked shared area.",
+        "policy": "Travel policy",
+        "version": "2026",
+        "stance": "supports"
+      }
     ]
   }
 ]

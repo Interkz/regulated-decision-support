@@ -3,13 +3,15 @@ let selectedIndex = 0;
 const reviewStates = new Map();
 
 const el = id => document.getElementById(id);
+// Case data is rendered as text, never as markup.
+const esc = value => String(value).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
 
 function renderList() {
   el("case-list").innerHTML = cases.map((item, index) => `
     <button class="case-button ${index === selectedIndex ? "active" : ""}" data-index="${index}" aria-pressed="${index === selectedIndex}">
-      <span>${item.id}</span>
-      <strong>${item.title}</strong>
-      <span class="queue-state">${item.recommendation}</span>
+      <span>${esc(item.id)}</span>
+      <strong>${esc(item.title)}</strong>
+      <span class="queue-state">${esc(item.recommendation)}</span>
     </button>
   `).join("");
 
@@ -44,8 +46,8 @@ function renderAnalysis(item) {
 
   el("reasoning").innerHTML = item.reasoning.map(reason => `
     <div class="reasoning-item">
-      <p>${reason.text}</p>
-      <span class="citation">${reason.cites.join(" · ")}</span>
+      <p>${esc(reason.text)}</p>
+      <span class="citation">${reason.cites.map(esc).join(" · ")}</span>
     </div>
   `).join("");
 
@@ -55,9 +57,9 @@ function renderAnalysis(item) {
   el("evidence-count").textContent = `${item.evidence.length} sources`;
   el("evidence-list").innerHTML = item.evidence.map(source => `
     <article class="evidence-card">
-      <div class="evidence-meta"><span>${source.id}</span><span>${source.section}</span></div>
-      <h4>${source.title}</h4>
-      <p>${source.text}</p>
+      <div class="evidence-meta"><span>${esc(source.id)}</span><span>${esc(source.section)}</span></div>
+      <h4>${esc(source.title)}</h4>
+      <p>${esc(source.text)}</p>
     </article>
   `).join("");
 
@@ -71,7 +73,7 @@ function renderAnalysis(item) {
 function renderListSection(sectionId, listId, items) {
   const section = el(sectionId);
   section.hidden = items.length === 0;
-  el(listId).innerHTML = items.map(item => `<li>${item}</li>`).join("");
+  el(listId).innerHTML = items.map(item => `<li>${esc(item)}</li>`).join("");
 }
 
 async function recordAction(action) {
@@ -108,6 +110,8 @@ async function start() {
     throw new Error("Could not load the synthetic case set.");
   }
   cases = await response.json();
+  const linked = cases.findIndex(item => item.id === new URLSearchParams(location.search).get("case"));
+  if (linked >= 0) selectedIndex = linked;
   el("case-count").textContent = `${cases.length} cases`;
   render();
 }

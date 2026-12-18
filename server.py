@@ -4,25 +4,78 @@ from __future__ import annotations
 
 import argparse
 import json
+from collections import defaultdict
 from functools import partial
 from http import HTTPStatus
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
-
 ROOT = Path(__file__).resolve().parent
 DEMO_DIR = ROOT / "demo"
 CASES_PATH = DEMO_DIR / "cases.json"
 ALLOWED_ACTIONS = {"approve", "revision", "escalate"}
+STANCES = {"supports", "contradicts"}
+MAX_BODY_BYTES = 10_000
+
+
+class BadRequest(ValueError):
+    """The request itself is malformed (HTTP 400)."""
+
+
+class UnknownCase(LookupError):
+    """No case has the requested id (HTTP 404)."""
 
 
 class ReviewRejected(ValueError):
-    """Raised when a requested review action crosses the human-control boundary."""
+    """The action is well-formed but crosses the human-control boundary (HTTP 409)."""
 
 
-def load_cases() -> list[dict[str, Any]]:
-    return json.loads(CASES_PATH.read_text(encoding="utf-8"))
+def assess(case: dict[str, Any]) -> dict[str, Any]:
+    """Derive the decision state from the evidence, never from a stored label.
+
+    - insufficient: a policy cited in more than one version, while the case
+      record does not bind which version applies.
+    - mixed: at least one evidence item contradicts the draft.
+    - covered: otherwise.
+    """
+    evidence = case.get("evidence", [])
+    versions: dict[str, set[str]] = defaultdict(set)
+    for item in evidence:
+        if item.get("policy"):
+            versions[item["policy"]].add(item["version"])
+    ambiguous = {name: sorted(v) for name, v in versions.items() if len(v) > 1}
+    if ambiguous and not case.get("policyVersion"):
+        name, candidates = next(iter(ambiguous.items()))
+        return {
+            "recommendationClass": "insufficient",
+            "alert": {
+                "kind": "blocked",
+                "text": (
+                    f"Fail-closed control: {name} is cited in versions {' and '.join(candidates)}, "
+                    "and the case record does not say which applied on the loss date. "
+                    "No coverage recommendation may be approved."
+                ),
+            },
+        }
+
+    contradicting = [item for item in evidence if item.get("stance") == "contradicts"]
+    if contradicting:
+        sources = ", ".join(f"{item['title']} ({item['id']} {item['section']})" for item in contradicting)
+        return {
+            "recommendationClass": "mixed",
+            "alert": {
+                "kind": "warning",
+                "text": f"Contradicting evidence: {sources}. Approval is disabled until a specialist resolves it.",
+            },
+        }
+
+    return {"recommendationClass": "covered", "alert": None}
+
+
+def load_cases(path: Path = CASES_PATH) -> list[dict[str, Any]]:
+    cases = json.loads(path.read_text(encoding="utf-8"))
+    return [{**case, **assess(case)} for case in cases]
 
 
 def validate_cases(cases: list[dict[str, Any]]) -> list[str]:
@@ -35,7 +88,11 @@ def validate_cases(cases: list[dict[str, Any]]) -> list[str]:
             errors.append(f"{case_id}: duplicate case id")
         seen_ids.add(case_id)
 
-        evidence_ids = {source.get("id") for source in case.get("evidence", [])}
+        evidence = case.get("evidence", [])
+        evidence_ids = {source.get("id") for source in evidence}
+        for source in evidence:
+            if source.get("stance") not in STANCES:
+                errors.append(f"{case_id}: evidence {source.get('id')!r} has no valid stance")
         for index, assertion in enumerate(case.get("reasoning", []), start=1):
             citations = assertion.get("cites", [])
             if not citations:
@@ -45,22 +102,20 @@ def validate_cases(cases: list[dict[str, Any]]) -> list[str]:
                 if cited_id not in evidence_ids:
                     errors.append(f"{case_id}: citation {citation!r} has no evidence object")
 
-        recommendation_class = case.get("recommendationClass")
-        if recommendation_class in {"mixed", "insufficient"} and not case.get("alert"):
-            errors.append(f"{case_id}: blocked state has no visible alert")
-
     return errors
 
 
-def review_case(cases: list[dict[str, Any]], case_id: str, action: str) -> dict[str, str]:
+def review_case(cases: list[dict[str, Any]], case_id: Any, action: Any) -> dict[str, str]:
+    if not isinstance(case_id, str) or not case_id:
+        raise BadRequest("caseId must be a non-empty string.")
     if action not in ALLOWED_ACTIONS:
-        raise ReviewRejected(f"Unsupported review action: {action!r}.")
+        raise BadRequest(f"action must be one of {sorted(ALLOWED_ACTIONS)}.")
 
     case = next((item for item in cases if item.get("id") == case_id), None)
     if case is None:
-        raise ReviewRejected(f"Unknown synthetic case: {case_id!r}.")
+        raise UnknownCase(f"Unknown synthetic case: {case_id!r}.")
 
-    if action == "approve" and case.get("recommendationClass") != "covered":
+    if action == "approve" and case["recommendationClass"] != "covered":
         raise ReviewRejected("Approval requires a complete, non-conflicting evidence state.")
 
     messages = {
@@ -96,18 +151,25 @@ class DemoHandler(SimpleHTTPRequestHandler):
         if self.path != "/api/reviews":
             self._send_json({"error": "Not found."}, HTTPStatus.NOT_FOUND)
             return
-
         try:
-            length = int(self.headers.get("Content-Length", "0"))
-            if length <= 0 or length > 10_000:
-                raise ReviewRejected("Request body is missing or too large.")
-            payload = json.loads(self.rfile.read(length))
-            result = review_case(self.cases, payload.get("caseId", ""), payload.get("action", ""))
-        except (json.JSONDecodeError, ReviewRejected) as error:
+            length = int(self.headers.get("Content-Length") or 0)
+            if not 0 < length <= MAX_BODY_BYTES:
+                raise BadRequest("Request body is missing or too large.")
+            try:
+                payload = json.loads(self.rfile.read(length))
+            except (json.JSONDecodeError, UnicodeDecodeError) as error:
+                raise BadRequest("Request body is not valid JSON.") from error
+            if not isinstance(payload, dict):
+                raise BadRequest("Request body must be a JSON object.")
+            result = review_case(self.cases, payload.get("caseId"), payload.get("action"))
+        except BadRequest as error:
+            self._send_json({"error": str(error)}, HTTPStatus.BAD_REQUEST)
+        except UnknownCase as error:
+            self._send_json({"error": str(error)}, HTTPStatus.NOT_FOUND)
+        except ReviewRejected as error:
             self._send_json({"error": str(error)}, HTTPStatus.CONFLICT)
-            return
-
-        self._send_json(result, HTTPStatus.CREATED)
+        else:
+            self._send_json(result)
 
     def log_message(self, format: str, *args: Any) -> None:
         print(f"{self.address_string()} - {format % args}")

@@ -1,6 +1,6 @@
 # Evidence-grounded AI decision support
 
-> A runnable demo of an insurance claim-review workflow: every claim in a recommendation cites its source, the case stops when evidence conflicts or is missing, and only a person can approve.
+> A runnable demo of an insurance claim-review workflow: every claim in a recommendation cites its source, the server derives whether the evidence conflicts or is ambiguous and refuses approval if so, and approval is a separate human action.
 
 ![Conflicting evidence is surfaced and approval is disabled](assets/review-workspace.png)
 
@@ -32,16 +32,16 @@ Run the control tests:
 python -m unittest discover -s tests -v
 ```
 
-They check that every draft assertion cites existing evidence, that the complete case can be approved, that conflicting and version-ambiguous cases are rejected by the server, that escalation works, and that unknown actions are refused.
+The 13 tests check that every draft assertion cites existing evidence, and that the decision state follows the evidence. Adding a contradicting document blocks a clean case, removing the contradiction unblocks it, and binding the policy version resolves the ambiguity. They also run the HTTP API, which answers 200 for an allowed action, 409 for a refused approval, 404 for an unknown case and 400 for malformed input.
 
 ## What is implemented
 
 - A zero-dependency Python server with `GET /api/health`, `GET /api/cases` and `POST /api/reviews`.
-- Server-side enforcement: the API refuses approval when evidence is conflicting or insufficient, whatever the UI sends.
-- Three review states: supported, contradictory, and blocked by source-version ambiguity.
+- **The decision state is derived, not stored.** `assess()` in `server.py` computes it from the evidence on load. It is *insufficient* if a policy is cited in more than one version and the case record doesn't bind one, *mixed* if any evidence item has a `contradicts` stance, and *covered* otherwise. The warning text names the contradicting source.
+- Server-side enforcement: the API refuses approval for mixed or insufficient cases, whatever the UI sends. The disabled button is only a convenience.
 - Assertion-level citations, missing-evidence and contrary-evidence sections, and explicit confidence language.
 - Approve, revise and escalate actions. The demo never writes to an external system.
-- Seven control tests, and an interface that works at desktop and mobile widths.
+- 13 tests, and an interface that works at desktop and mobile widths. Case data is escaped before rendering.
 
 The code lives in three places: [`server.py`](server.py) holds the API and review rules, [`demo/cases.json`](demo/cases.json) is the synthetic evidence set, and [`demo/`](demo/) is the interface.
 
@@ -61,7 +61,7 @@ flowchart LR
     E --> H
 ```
 
-Built here: the evidence set, the API, the review interface and the review-action rules. Designed in the diagram but not built here: retrieval, model generation, identity, durable audit storage and write-back to a system of record.
+Built here: the evidence set, the state derivation, the API, the review interface and the review-action rules. Designed in the diagram but not built here: retrieval, model generation, **identity** (anyone who can reach the API can approve), durable audit storage and write-back to a system of record. In the demo, each evidence item's `stance` is hand-labelled; in a real system, a model or a reviewer would produce it.
 
 ## Where to look
 
